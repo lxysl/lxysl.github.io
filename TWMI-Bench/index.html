@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TWMI-Bench — Think-with-Multiple-Images Benchmark</title>
+<meta name="description" content="TWMI-Bench is a benchmark for Think-with-Multiple-Images: 1,349 human-verified tasks, eight capability categories, four evaluation protocols and 61 visual tools, with flexible trajectory-level evaluation.">
+<meta name="keywords" content="TWMI-Bench, Think-with-image, Think-with-multiple-images, multimodal agents, visual tool use, benchmark, MLLM">
+<meta property="og:title" content="TWMI-Bench — Benchmarking Active Visual Agents across Multiple Images">
+<meta property="og:description" content="1,349 human-verified multi-image tasks, four protocols over 61 visual tools, and flexible trajectory evaluation.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============================================================== nav ==== -->
+<nav class="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="#top">TWMI<span>-Bench</span></a>
+    <div class="nav__links">
+      <a href="#overview">Overview</a>
+      <a href="#statistics">Statistics</a>
+      <a href="#taxonomy">Task Taxonomy</a>
+      <a href="#protocols">Protocols</a>
+      <a href="#tools">Visual Tools</a>
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#metrics">Trajectory Metrics</a>
+      <a href="#examples">Examples</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================= hero ==== -->
+<header class="hero" id="top">
+  <div class="container">
+    <h1>TWMI<em>-Bench</em></h1>
+    <p class="hero__sub">
+      Benchmarking active visual agents across <b>multiple images</b> — where the right answer
+      depends on coordinating visual operations <i>between</i> images, not just within one.
+    </p>
+
+    <div class="authors">
+      <span class="authors__line">
+      <a href="https://lxysl.github.io/">Xiaoyu Liu</a><sup>1,2</sup><span class="sep">,</span>
+      <a href="#" data-placeholder-link>Yongdong Luo</a><sup>2,3</sup><span class="sep">,</span>
+      <a href="#" data-placeholder-link>Yuhao Chen</a><sup>2</sup><span class="sep">,</span>
+      <a href="#" data-placeholder-link>YiFan Zhang</a><sup>4</sup><span class="sep">,</span>
+      <a href="#" data-placeholder-link>Minghua Wu</a><sup>3</sup><span class="sep">,</span>
+      </span><span class="authors__line">
+      <a href="#" data-placeholder-link>Xiawu Zheng</a><sup>3</sup><span class="sep">,</span>
+      <a href="#" data-placeholder-link>Yibo Hu</a><sup>2</sup><span class="sep">,</span>
+      <a href="#" data-placeholder-link>Meiguang Jin</a><sup>2</sup><span class="sep">,</span>
+      <a href="#" data-placeholder-link>Chaoyou Fu</a><sup>1,&dagger;</sup>
+      </span>
+    </div>
+
+    <div class="affils">
+      <sup>1</sup>Nanjing University ·
+      <sup>2</sup>Alibaba Group ·
+      <sup>3</sup>Xiamen University ·
+      <sup>4</sup>Institute of Automation, Chinese Academy of Sciences
+    </div>
+    <div class="author-note"><sup>&dagger;</sup>Corresponding author</div>
+
+    <div class="hero__actions">
+      <a class="btn btn--disabled" href="#" data-placeholder-link aria-disabled="true" title="Available soon">
+        📄 Paper <span class="small">(coming soon)</span>
+      </a>
+      <a class="btn" href="https://huggingface.co/datasets/lxysl/TWMI-Bench" target="_blank" rel="noopener">
+        🗂️ Dataset
+      </a>
+      <a class="btn" href="https://github.com/lxysl/TWMI-Bench" target="_blank" rel="noopener">
+        💻 Code
+      </a>
+    </div>
+
+    <div class="hero-stats">
+      <div><b data-count="1349">0</b><span>Human-verified tasks</span></div>
+      <div><b data-count="4123">0</b><span>Images</span></div>
+      <div><b data-count="61">0</b><span>Visual tools</span></div>
+      <div><b data-count="8">0</b><span>Capability categories</span></div>
+      <div><b data-count="10">0</b><span>Models evaluated</span></div>
+      <div><b data-count="4">0</b><span>Evaluation protocols</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ========================================================= overview ==== -->
+<section class="section" id="overview">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="kicker">Overview</div>
+      <h2>From thinking with one image to coordinating many</h2>
+      <p class="section__lead">
+        Multimodal models are moving from passive perceivers to <b>active visual agents</b> that
+        transform images with tools or code — a paradigm known as <i>Think-with-Images</i> (TWI).
+        Yet existing evaluations centre on a single focal image, expose small fixed tool
+        inventories, and supervise the process rigidly. TWMI-Bench closes that gap.
+      </p>
+    </div>
+
+    <div class="grid grid--3 reveal">
+      <div class="card card--brand">
+        <div class="card__icon">🖼️</div>
+        <h3>Multi-image by design</h3>
+        <p>
+          Every instance carries 2–12 images with an explicit <b>inter-image dependency</b> label.
+          Strong-dependency tasks require joint operations — pixel subtraction, stitching,
+          template matching — or a task-dependent processing order.
+        </p>
+      </div>
+      <div class="card card--brand">
+        <div class="card__icon">🧰</div>
+        <h3>61 visual tools</h3>
+        <p>
+          41 single-image and 20 multi-image operations, organised into eight functional groups.
+          Models are tested with the full inventory, with a search interface over it, and with
+          free-form code.
+        </p>
+      </div>
+      <div class="card card--brand">
+        <div class="card__icon">🧭</div>
+        <h3>Flexible process evaluation</h3>
+        <p>
+          Multiple trajectories can be valid. Instead of matching one fixed reference, an MLLM
+          judge scores <b>intent</b>, <b>step correctness</b> and <b>efficiency</b> — tolerating
+          equivalent tools and reorderable steps.
+        </p>
+      </div>
+    </div>
+
+    <figure class="figure reveal">
+      <img data-zoom src="assets/img/teaser_full.jpg" alt="TWMI-Bench overview: strong-dependency examples with tool traces, benchmark and tool statistics, and the capability taxonomy.">
+      <figcaption>
+        <b>Figure 1. Overview of TWMI-Bench.</b> <i>Left:</i> examples with strong inter-image
+        dependencies, where the answer requires combining evidence across images — a rotated template
+        search, and a two-image comparison that requires crop and pixel-wise differencing.
+        <i>Middle:</i> benchmark and tool statistics. <i>Right:</i> eight capability categories
+        and 34 subcategories.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ======================================================= statistics ==== -->
+<section class="section section--soft" id="statistics">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="kicker">Dataset Statistics</div>
+      <h2>1,349 tasks, 4,123 images, three difficulty levels</h2>
+      <p class="section__lead">
+        A near-even strong/weak dependency split, an emphasis on Medium and Hard, and input
+        resolutions up to 8775 × 7680 mean that most instances cannot be answered by looking
+        once.
+      </p>
+    </div>
+
+    <div class="grid grid--4 reveal" style="margin-bottom:30px">
+      <div class="card card--flat"><h3 style="font-size:26px;letter-spacing:-.03em">1,349</h3><p>human-verified VQA instances</p></div>
+      <div class="card card--flat"><h3 style="font-size:26px;letter-spacing:-.03em">3.06</h3><p>images per instance (range 2–12)</p></div>
+      <div class="card card--flat"><h3 style="font-size:26px;letter-spacing:-.03em">1298 × 1048</h3><p>mean resolution, up to 8775 × 7680</p></div>
+      <div class="card card--flat"><h3 style="font-size:26px;letter-spacing:-.03em">3.85</h3><p>reference-trace steps (range 1–15)</p></div>
+    </div>
+
+    <div class="grid grid--2 reveal">
+      <div class="card">
+        <h3>Category distribution</h3>
+        <div class="chart">
+          <div class="chart__row"><span class="chart__label">Counting</span><div class="chart__track"><div class="chart__bar" data-value="312" data-max="320"></div></div><span class="chart__val">312</span></div>
+          <div class="chart__row"><span class="chart__label">Math &amp; Logic</span><div class="chart__track"><div class="chart__bar" data-value="296" data-max="320"></div></div><span class="chart__val">296</span></div>
+          <div class="chart__row"><span class="chart__label">Focusing</span><div class="chart__track"><div class="chart__bar" data-value="172" data-max="320"></div></div><span class="chart__val">172</span></div>
+          <div class="chart__row"><span class="chart__label">Shape &amp; Color</span><div class="chart__track"><div class="chart__bar" data-value="162" data-max="320"></div></div><span class="chart__val">162</span></div>
+          <div class="chart__row"><span class="chart__label">OCR</span><div class="chart__track"><div class="chart__bar" data-value="132" data-max="320"></div></div><span class="chart__val">132</span></div>
+          <div class="chart__row"><span class="chart__label">Anti-Interference</span><div class="chart__track"><div class="chart__bar" data-value="122" data-max="320"></div></div><span class="chart__val">122</span></div>
+          <div class="chart__row"><span class="chart__label">Chart</span><div class="chart__track"><div class="chart__bar" data-value="79" data-max="320"></div></div><span class="chart__val">79</span></div>
+          <div class="chart__row"><span class="chart__label">Template Search</span><div class="chart__track"><div class="chart__bar" data-value="74" data-max="320"></div></div><span class="chart__val">74</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Difficulty &amp; inter-image dependency</h3>
+        <div class="chart">
+          <div class="chart__row" data-tone="warn"><span class="chart__label">Easy</span><div class="chart__track"><div class="chart__bar" data-value="19.64" data-max="55"></div></div><span class="chart__val">19.6%</span></div>
+          <div class="chart__row" data-tone="warn"><span class="chart__label">Medium</span><div class="chart__track"><div class="chart__bar" data-value="49.07" data-max="55"></div></div><span class="chart__val">49.1%</span></div>
+          <div class="chart__row" data-tone="warn"><span class="chart__label">Hard</span><div class="chart__track"><div class="chart__bar" data-value="31.28" data-max="55"></div></div><span class="chart__val">31.3%</span></div>
+          <div class="chart__row" data-tone="accent"><span class="chart__label">Strong dep.</span><div class="chart__track"><div class="chart__bar" data-value="49.15" data-max="55"></div></div><span class="chart__val">49.1%</span></div>
+          <div class="chart__row" data-tone="accent"><span class="chart__label">Weak dep.</span><div class="chart__track"><div class="chart__bar" data-value="50.85" data-max="55"></div></div><span class="chart__val">50.9%</span></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:linear-gradient(90deg,#a85d06,#e0a23c)"></i>Difficulty level</span>
+          <span><i style="background:linear-gradient(90deg,#0d8b7f,#35b8a9)"></i>Inter-image dependency</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Images per instance</h3>
+        <div class="chart">
+          <div class="chart__row"><span class="chart__label">2 images</span><div class="chart__track"><div class="chart__bar" data-value="855" data-max="880"></div></div><span class="chart__val">855</span></div>
+          <div class="chart__row"><span class="chart__label">3 images</span><div class="chart__track"><div class="chart__bar" data-value="197" data-max="880"></div></div><span class="chart__val">197</span></div>
+          <div class="chart__row"><span class="chart__label">4 images</span><div class="chart__track"><div class="chart__bar" data-value="69" data-max="880"></div></div><span class="chart__val">69</span></div>
+          <div class="chart__row"><span class="chart__label">5 images</span><div class="chart__track"><div class="chart__bar" data-value="118" data-max="880"></div></div><span class="chart__val">118</span></div>
+          <div class="chart__row"><span class="chart__label">6–8 images</span><div class="chart__track"><div class="chart__bar" data-value="56" data-max="880"></div></div><span class="chart__val">56</span></div>
+          <div class="chart__row"><span class="chart__label">9–10 images</span><div class="chart__track"><div class="chart__bar" data-value="8" data-max="880"></div></div><span class="chart__val">8</span></div>
+          <div class="chart__row"><span class="chart__label">11–12 images</span><div class="chart__track"><div class="chart__bar" data-value="46" data-max="880"></div></div><span class="chart__val">46</span></div>
+        </div>
+        <p class="small muted" style="margin-top:14px">
+          1,052 instances use two or three images; a long tail reaches 12 — mostly maze and
+          multi-panel puzzle constructions.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Reference-trace length</h3>
+        <div class="chart">
+          <div class="chart__row"><span class="chart__label">1 step</span><div class="chart__track"><div class="chart__bar" data-value="141" data-max="960"></div></div><span class="chart__val">141</span></div>
+          <div class="chart__row"><span class="chart__label">2–5 steps</span><div class="chart__track"><div class="chart__bar" data-value="946" data-max="960"></div></div><span class="chart__val">946</span></div>
+          <div class="chart__row"><span class="chart__label">6–7 steps</span><div class="chart__track"><div class="chart__bar" data-value="137" data-max="960"></div></div><span class="chart__val">137</span></div>
+          <div class="chart__row"><span class="chart__label">8+ steps</span><div class="chart__track"><div class="chart__bar" data-value="125" data-max="960"></div></div><span class="chart__val">125</span></div>
+        </div>
+        <p class="small muted" style="margin-top:14px">
+          70.1% of reference traces take two to five steps; the long tail of eight or more
+          indicates non-trivial multi-step visual processing.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================= taxonomy ==== -->
+<section class="section" id="taxonomy">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="kicker">Task Taxonomy</div>
+      <h2>Eight capability categories, 34 subcategories</h2>
+      <p class="section__lead">
+        Each instance is labelled along three dimensions: <b>capability category</b>,
+        <b>inter-image dependency</b> (strong or weak), and <b>difficulty</b> (Easy, Medium, Hard).
+        Together they support fine-grained diagnostic analysis rather than a single headline number.
+      </p>
+    </div>
+
+    <div class="grid grid--3 reveal">
+      <details class="card card--fold">
+        <summary><h3>🔍 Focusing</h3></summary>
+        <div class="card__body">
+          <p>Zoom into or crop regions of high-resolution images to resolve distant road signs, small text, or dense object clusters.</p>
+          <div class="tagrow">
+            <span class="tag">Remote sensing</span><span class="tag">Aerial imagery</span>
+            <span class="tag">Traffic</span><span class="tag">High-resolution</span><span class="tag">Driving</span>
+            <span class="tag">Clocks</span>
+          </div>
+        </div>
+      </details>
+      <details class="card card--fold">
+        <summary><h3>🌧️ Anti-Interference</h3></summary>
+        <div class="card__body">
+          <p>Inputs degraded by rain, haze, or low light. Restoration must be invoked before any perceptual question can be answered.</p>
+          <div class="tagrow">
+            <span class="tag">Rain</span><span class="tag">Fog</span><span class="tag">Low light</span>
+          </div>
+        </div>
+      </details>
+      <details class="card card--fold">
+        <summary><h3>🔢 Counting</h3></summary>
+        <div class="card__body">
+          <p>Precise counting across images, often with dense or partially occluded objects — grains, tabletop games, color-vision test plates.</p>
+          <div class="tagrow">
+            <span class="tag">Color blindness</span><span class="tag">General</span>
+            <span class="tag">Grains</span><span class="tag">Tabletop games</span>
+            <span class="tag">Cargo</span><span class="tag">Parts</span><span class="tag">Products</span>
+          </div>
+        </div>
+      </details>
+      <details class="card card--fold">
+        <summary><h3>🎨 Shape &amp; Color</h3></summary>
+        <div class="card__body">
+          <p>Cross-image perceptual comparison: spot-the-difference, optical illusion pairs, find-the-missing-part, color perception.</p>
+          <div class="tagrow">
+            <span class="tag">Spot-the-difference</span><span class="tag">Optical illusions</span>
+            <span class="tag">Shape completion</span><span class="tag">Real world</span>
+          </div>
+        </div>
+      </details>
+      <details class="card card--fold">
+        <summary><h3>📊 Chart</h3></summary>
+        <div class="card__body">
+          <p>Cross-chart reasoning: extract and synthesise quantitative information across several visualisations.</p>
+          <div class="tagrow">
+            <span class="tag">Development</span><span class="tag">Economy</span>
+            <span class="tag">Research</span><span class="tag">Society</span>
+          </div>
+        </div>
+      </details>
+      <details class="card card--fold">
+        <summary><h3>🔤 OCR</h3></summary>
+        <div class="card__body">
+          <p>Text recognition under challenging conditions — long documents, photographed receipts and slides, handwritten text under reversible noise.</p>
+          <div class="tagrow">
+            <span class="tag">Long documents</span><span class="tag">Photographed docs</span>
+            <span class="tag">Sentences</span><span class="tag">Real world</span>
+          </div>
+        </div>
+      </details>
+      <details class="card card--fold">
+        <summary><h3>🎯 Template Search</h3></summary>
+        <div class="card__body">
+          <p>Spatially localise a query sub-image inside a larger reference image — character grids and web-sourced sub-image search with controlled noise.</p>
+          <div class="tagrow">
+            <span class="tag">Chinese characters</span><span class="tag">Icon</span>
+          </div>
+        </div>
+      </details>
+      <details class="card card--fold">
+        <summary><h3>🧮 Math &amp; Logic</h3></summary>
+        <div class="card__body">
+          <p>Mathematical computation and logical reasoning grounded in visual input — geometry decomposed into multi-image format, and procedurally generated mazes.</p>
+          <div class="tagrow">
+            <span class="tag">Mathematics</span><span class="tag">Logic</span>
+            <span class="tag">Algorithms</span><span class="tag">Mazes</span>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <h3 class="subhead reveal">Strong vs. weak inter-image dependency</h3>
+    <div class="grid grid--2 reveal">
+      <details class="card card--fold" style="border-left:3px solid var(--brand)">
+        <summary><h3>Strong dependency <span class="tag tag--brand" style="margin-left:6px">663 tasks</span></h3></summary>
+        <div class="card__body">
+          <p style="margin-bottom:10px">
+            The answer requires joint multi-image operations — pixel-level subtraction, stitching,
+            registration, template matching — or processing the images in a task-dependent order.
+          </p>
+          <p class="small muted">
+            Example: subtract one aerial view from another to measure the overlap area; the answer
+            does not exist in either image alone.
+          </p>
+        </div>
+      </details>
+      <details class="card card--fold" style="border-left:3px solid var(--accent)">
+        <summary><h3>Weak dependency <span class="tag tag--accent" style="margin-left:6px">686 tasks</span></h3></summary>
+        <div class="card__body">
+          <p style="margin-bottom:10px">
+            Each image can be processed independently and the extracted evidence aggregated by
+            reasoning afterwards. No order or joint operation is required.
+          </p>
+          <p class="small muted">
+            Example: read a value from each chart separately, then combine the numbers.
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================== protocols ==== -->
+<section class="section section--soft" id="protocols">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="kicker">Evaluation Protocols</div>
+      <h2>Four protocols, one action space question</h2>
+      <p class="section__lead">
+        The same tasks are solved directly, with the full tool library, with a search interface
+        over the library, and by writing code — so that perceptual ability can be separated from
+        tool-orchestration ability.
+      </p>
+    </div>
+
+    <div class="grid grid--2 reveal">
+      <div class="proto">
+        <div class="proto__head"><span class="dot"></span><b>Direct</b><span class="tag" style="margin-left:auto">no tools</span></div>
+        <div class="proto__body">
+          <p>The model answers from the original images without any tool or code access.</p>
+          <p class="small muted">Baseline for pure multimodal perception on multi-image input.</p>
+        </div>
+      </div>
+      <div class="proto">
+        <div class="proto__head"><span class="dot"></span><b>Tool</b><span class="tag" style="margin-left:auto">61 tools</span></div>
+        <div class="proto__body">
+          <p>Calls may be drawn from the complete visual-tool library for every task.</p>
+          <p class="small muted">Measures whether a model can pick the right operation out of a large inventory.</p>
+        </div>
+      </div>
+      <div class="proto">
+        <div class="proto__head"><span class="dot"></span><b>Tool Search</b><span class="tag" style="margin-left:auto">10 + search</span></div>
+        <div class="proto__body">
+          <p>Ten common tools plus a <code>tool_search</code> function are exposed initially. Specialised tools become callable only after retrieval by natural-language query.</p>
+          <p class="small muted">Tests whether a model can <i>name</i> the operation it needs.</p>
+        </div>
+      </div>
+      <div class="proto">
+        <div class="proto__head"><span class="dot"></span><b>Code</b><span class="tag" style="margin-left:auto">sandbox</span></div>
+        <div class="proto__body">
+          <p>The model writes and executes image-processing programs in a sandbox with standardised image input and output.</p>
+          <p class="small muted">Free-form action space; no predefined tool descriptions reach the judge.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ tools ==== -->
+<section class="section" id="tools">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="kicker">Visual Tool Inventory</div>
+      <h2>41 single-image and 20 multi-image tools</h2>
+      <p class="section__lead">
+        The inventory spans four functional groups per image scope. The multi-image half is what
+        makes TWMI different: it is the only way to reason about <i>relations between</i> images.
+      </p>
+    </div>
+
+    <div class="grid grid--tools reveal">
+      <div class="card card--brand">
+        <h3>Single-image tools <span class="tag tag--brand" style="margin-left:6px">41</span></h3>
+        <div class="tagrow" style="margin-bottom:14px">
+          <span class="tag tag--brand">Geometric Transformation (7)</span>
+          <span class="tag tag--brand">Image Enhancement (14)</span>
+          <span class="tag tag--brand">Feature Extraction (13)</span>
+          <span class="tag tag--brand">Pattern Drawing (7)</span>
+        </div>
+        <div class="toolfold" data-toolfold>
+          <div class="toolfold__body" id="toolfold-single">
+            <div class="tagrow">
+              <span class="tag">resize</span><span class="tag">rotate</span><span class="tag">translate</span>
+              <span class="tag">flip</span><span class="tag">pyramid</span><span class="tag">crop</span>
+              <span class="tag">zoom_in</span>
+              <span class="tag">colorspace_gray</span><span class="tag">colorspace_hsv</span><span class="tag">colorspace_lab</span>
+              <span class="tag">autocontrast</span><span class="tag">blur</span><span class="tag">sharpen</span>
+              <span class="tag">threshold</span><span class="tag">morphology</span><span class="tag">histogram</span>
+              <span class="tag">denoise</span><span class="tag">inpaint</span><span class="tag">inrange_color</span>
+              <span class="tag">convertscaleabs</span><span class="tag">invert</span>
+              <span class="tag">gradients</span><span class="tag">canny</span><span class="tag">dft</span>
+              <span class="tag">template_match</span><span class="tag">hough_lines</span><span class="tag">hough_circles</span>
+              <span class="tag">watershed</span><span class="tag">distance_transform</span><span class="tag">peak_local_max</span>
+              <span class="tag">grabcut</span><span class="tag">features</span><span class="tag">floodfill</span>
+              <span class="tag">connected_components_with_stats</span>
+              <span class="tag">contours</span><span class="tag">draw_line</span><span class="tag">contour_area</span>
+              <span class="tag">arc_length</span><span class="tag">approx_poly</span><span class="tag">draw_circle</span>
+              <span class="tag">draw_grid</span>
+            </div>
+          </div>
+          <button type="button" class="toolfold__toggle"
+                  aria-expanded="false" aria-controls="toolfold-single">
+            <span class="toolfold__label">All 41 single-image tools</span>
+            <span class="toolfold__chev" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card card--accent">
+        <h3>Multi-image tools <span class="tag tag--accent" style="margin-left:6px">20</span></h3>
+        <div class="tagrow" style="margin-bottom:14px">
+          <span class="tag tag--accent">Pixel-Level Arithmetic (8)</span>
+          <span class="tag tag--accent">Stitching and Registration (6)</span>
+          <span class="tag tag--accent">Motion and Temporal Analysis (2)</span>
+          <span class="tag tag--accent">Feature and Template Matching (4)</span>
+        </div>
+        <div class="toolfold" data-toolfold>
+          <div class="toolfold__body" id="toolfold-multi">
+            <div class="tagrow">
+              <span class="tag">multi_arithmetic</span><span class="tag">multi_absdiff</span><span class="tag">multi_reduce</span>
+              <span class="tag">multi_bitwise</span><span class="tag">multi_copyto</span><span class="tag">multi_addweighted</span>
+              <span class="tag">multi_blendlinear</span><span class="tag">multi_seamless_clone</span>
+              <span class="tag">multi_concat</span><span class="tag">multi_find_homography</span><span class="tag">multi_estimate_affine</span>
+              <span class="tag">multi_ecc_align</span><span class="tag">multi_phase_correlate</span><span class="tag">multi_stitcher</span>
+              <span class="tag">multi_optical_flow</span><span class="tag">multi_background_subtraction</span>
+              <span class="tag">multi_template_match</span><span class="tag">multi_feature_describe</span>
+              <span class="tag">multi_descriptor_match</span><span class="tag">multi_stereo_disparity</span>
+            </div>
+          </div>
+          <button type="button" class="toolfold__toggle"
+                  aria-expanded="false" aria-controls="toolfold-multi">
+            <span class="toolfold__label">All 20 multi-image tools</span>
+            <span class="toolfold__chev" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout--accent reveal" style="margin-top:26px">
+      <b>The central finding.</b> Expert reference trajectories contain 888 multi-image tool
+      calls. Most models issue fewer than a hundred across the whole benchmark — o4-mini makes
+      26. The bottleneck is not the call interface but translating a cross-image relation into
+      an appropriate operation.
+    </div>
+
+    <h3 class="subhead reveal">Most-used reference operations</h3>
+    <div class="card reveal">
+      <div class="chart">
+        <div class="chart__row"><span class="chart__label">zoom_in</span><div class="chart__track"><div class="chart__bar" data-value="1078" data-max="1100"></div></div><span class="chart__val">1078</span></div>
+        <div class="chart__row" data-tone="accent"><span class="chart__label">inrange_color</span><div class="chart__track"><div class="chart__bar" data-value="660" data-max="1100"></div></div><span class="chart__val">660</span></div>
+        <div class="chart__row"><span class="chart__label">autocontrast</span><div class="chart__track"><div class="chart__bar" data-value="409" data-max="1100"></div></div><span class="chart__val">409</span></div>
+        <div class="chart__row" data-tone="accent"><span class="chart__label">multi_absdiff</span><div class="chart__track"><div class="chart__bar" data-value="383" data-max="1100"></div></div><span class="chart__val">383</span></div>
+        <div class="chart__row"><span class="chart__label">connected_components</span><div class="chart__track"><div class="chart__bar" data-value="365" data-max="1100"></div></div><span class="chart__val">365</span></div>
+        <div class="chart__row" data-tone="accent"><span class="chart__label">multi_concat</span><div class="chart__track"><div class="chart__bar" data-value="293" data-max="1100"></div></div><span class="chart__val">293</span></div>
+        <div class="chart__row"><span class="chart__label">threshold</span><div class="chart__track"><div class="chart__bar" data-value="248" data-max="1100"></div></div><span class="chart__val">248</span></div>
+        <div class="chart__row"><span class="chart__label">crop</span><div class="chart__track"><div class="chart__bar" data-value="209" data-max="1100"></div></div><span class="chart__val">209</span></div>
+        <div class="chart__row"><span class="chart__label">convertscaleabs</span><div class="chart__track"><div class="chart__bar" data-value="208" data-max="1100"></div></div><span class="chart__val">208</span></div>
+        <div class="chart__row"><span class="chart__label">morphology</span><div class="chart__track"><div class="chart__bar" data-value="184" data-max="1100"></div></div><span class="chart__val">184</span></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:linear-gradient(90deg,#1d4ed8,#4f7ff0)"></i>Single-image tool</span>
+        <span><i style="background:linear-gradient(90deg,#0d8b7f,#35b8a9)"></i>Multi-image tool</span>
+      </div>
+      <p class="small muted" style="margin-top:14px">
+        Counts are over all expert reference traces in the dataset.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== leaderboard ==== -->
+<section class="section section--soft" id="leaderboard">
+  <div class="container container--wide">
+    <div class="section__head reveal">
+      <div class="kicker">Leaderboard</div>
+      <h2>Ten models, four protocols</h2>
+      <p class="section__lead">
+        The benchmark is far from saturated. The strongest model reaches 62.86% under Tool Search;
+        the two Think-with-image specialists stay below 29%. Click a column header to sort.
+      </p>
+    </div>
+
+    <div class="radar reveal" data-radar>
+      <div class="radar__head">
+        <h3>Category profile by protocol</h3>
+      </div>
+      <div class="radar__body">
+        <div class="radar__chart"><svg id="radar-svg" role="img" aria-label="Radar chart of accuracy across eight task categories for the models under the selected protocol."></svg></div>
+        <div class="radar__legend" id="radar-legend"></div>
+      </div>
+    </div>
+
+    <div data-tabs class="reveal">
+      <div class="tabs" role="tablist" aria-label="Protocol">
+        <button class="tab" role="tab" data-tab="direct" aria-selected="true">Direct</button>
+        <button class="tab" role="tab" data-tab="tool" aria-selected="false">Tool</button>
+        <button class="tab" role="tab" data-tab="toolsearch" aria-selected="false">Tool Search</button>
+        <button class="tab" role="tab" data-tab="code" aria-selected="false">Code</button>
+      </div>
+
+      <div role="tabpanel" data-panel="direct">
+        <div class="tablewrap">
+          <table class="data" data-sortable>
+            <thead>
+              <tr>
+                <th data-nosort>Model</th>
+                <th>Focusing</th><th>Anti-Int.</th><th>Counting</th><th>Shape &amp; Color</th>
+                <th>Chart</th><th>OCR</th><th>Template Search</th><th>Math &amp; Logic</th>
+                <th>Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group"><td colspan="10">Closed-source general-purpose</td></tr>
+              <tr data-group="closed"><td class="sysname">GPT-5.4 Thinking</td><td data-sort="34.88">34.88</td><td data-sort="40.98">40.98</td><td data-sort="56.09">56.09</td><td data-sort="46.30">46.30</td><td data-sort="54.43">54.43</td><td data-sort="46.15">46.15</td><td data-sort="35.62">35.62</td><td class="best" data-sort="70.49">70.49</td><td class="overall" data-sort="51.08">51.08</td></tr>
+              <tr data-group="closed"><td class="sysname">GPT-5.4</td><td data-sort="29.07">29.07</td><td data-sort="34.43">34.43</td><td data-sort="48.40">48.40</td><td data-sort="41.98">41.98</td><td data-sort="35.44">35.44</td><td data-sort="30.30">30.30</td><td data-sort="20.27">20.27</td><td data-sort="40.88">40.88</td><td class="overall" data-sort="38.18">38.18</td></tr>
+              <tr data-group="closed"><td class="sysname">Gemini 3.1 Pro</td><td data-sort="35.47">35.47</td><td data-sort="39.67">39.67</td><td class="best" data-sort="67.31">67.31</td><td data-sort="45.96">45.96</td><td data-sort="39.24">39.24</td><td class="best" data-sort="59.09">59.09</td><td data-sort="56.76">56.76</td><td data-sort="55.41">55.41</td><td class="overall" data-sort="52.56">52.56</td></tr>
+              <tr data-group="closed"><td class="sysname">Gemini 3.1 Flash-Lite</td><td data-sort="28.49">28.49</td><td data-sort="23.77">23.77</td><td data-sort="53.05">53.05</td><td data-sort="37.65">37.65</td><td data-sort="33.33">33.33</td><td data-sort="45.04">45.04</td><td data-sort="18.92">18.92</td><td data-sort="39.10">39.10</td><td class="overall" data-sort="38.54">38.54</td></tr>
+              <tr data-group="closed"><td class="sysname">o4-mini</td><td data-sort="29.82">29.82</td><td data-sort="35.54">35.54</td><td data-sort="55.82">55.82</td><td data-sort="33.33">33.33</td><td data-sort="32.00">32.00</td><td data-sort="36.72">36.72</td><td data-sort="4.05">4.05</td><td data-sort="49.82">49.82</td><td class="overall" data-sort="40.26">40.26</td></tr>
+              <tr data-group="closed"><td class="sysname">Qwen3.6-Plus</td><td class="best" data-sort="46.78">46.78</td><td class="best" data-sort="48.36">48.36</td><td data-sort="61.86">61.86</td><td data-sort="40.12">40.12</td><td class="best" data-sort="54.43">54.43</td><td data-sort="56.82">56.82</td><td data-sort="29.73">29.73</td><td data-sort="55.41">55.41</td><td class="overall" data-sort="52.00">52.00</td></tr>
+              <tr class="group"><td colspan="10">Open-source general-purpose</td></tr>
+              <tr data-group="open"><td class="sysname">Qwen3.5-397B-A17B</td><td data-sort="43.27">43.27</td><td data-sort="36.07">36.07</td><td data-sort="60.26">60.26</td><td data-sort="41.94">41.94</td><td data-sort="50.65">50.65</td><td data-sort="57.58">57.58</td><td data-sort="34.72">34.72</td><td data-sort="60.52">60.52</td><td class="overall" data-sort="51.45">51.45</td></tr>
+              <tr data-group="open"><td class="sysname">Kimi K2.5</td><td data-sort="43.02">43.02</td><td data-sort="29.75">29.75</td><td data-sort="57.28">57.28</td><td data-sort="43.95">43.95</td><td data-sort="48.05">48.05</td><td data-sort="44.70">44.70</td><td data-sort="27.03">27.03</td><td data-sort="57.30">57.30</td><td class="overall" data-sort="47.80">47.80</td></tr>
+              <tr class="group"><td colspan="10">Open-source Think-with-image specialists</td></tr>
+              <tr data-group="spec"><td class="sysname">Thyme</td><td data-sort="25.58">25.58</td><td data-sort="27.05">27.05</td><td data-sort="36.22">36.22</td><td data-sort="29.63">29.63</td><td data-sort="26.58">26.58</td><td data-sort="25.76">25.76</td><td data-sort="1.35">1.35</td><td data-sort="25.00">25.00</td><td class="overall" data-sort="27.28">27.28</td></tr>
+              <tr data-group="spec"><td class="sysname">DeepEyesV2</td><td data-sort="26.16">26.16</td><td data-sort="29.51">29.51</td><td data-sort="33.97">33.97</td><td data-sort="31.48">31.48</td><td data-sort="24.05">24.05</td><td data-sort="27.27">27.27</td><td data-sort="0.00">0.00</td><td data-sort="21.62">21.62</td><td class="overall" data-sort="26.46">26.46</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div role="tabpanel" data-panel="tool" hidden>
+        <div class="tablewrap">
+          <table class="data" data-sortable>
+            <thead>
+              <tr>
+                <th data-nosort>Model</th>
+                <th>Focusing</th><th>Anti-Int.</th><th>Counting</th><th>Shape &amp; Color</th>
+                <th>Chart</th><th>OCR</th><th>Template Search</th><th>Math &amp; Logic</th>
+                <th>Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group"><td colspan="10">Closed-source general-purpose</td></tr>
+              <tr data-group="closed"><td class="sysname">GPT-5.4 Thinking</td><td class="best" data-sort="51.74">51.74</td><td class="best" data-sort="51.64">51.64</td><td data-sort="62.38">62.38</td><td class="best" data-sort="66.05">66.05</td><td data-sort="53.85">53.85</td><td data-sort="55.04">55.04</td><td data-sort="71.62">71.62</td><td class="best" data-sort="74.90">74.90</td><td class="overall" data-sort="62.24">62.24</td></tr>
+              <tr data-group="closed"><td class="sysname">GPT-5.4</td><td data-sort="40.70">40.70</td><td data-sort="36.89">36.89</td><td data-sort="45.51">45.51</td><td data-sort="45.68">45.68</td><td data-sort="26.58">26.58</td><td data-sort="28.79">28.79</td><td data-sort="40.54">40.54</td><td data-sort="33.78">33.78</td><td class="overall" data-sort="38.55">38.55</td></tr>
+              <tr data-group="closed"><td class="sysname">Gemini 3.1 Pro</td><td data-sort="42.35">42.35</td><td data-sort="46.72">46.72</td><td class="best" data-sort="64.29">64.29</td><td data-sort="56.79">56.79</td><td class="best" data-sort="58.23">58.23</td><td class="best" data-sort="68.18">68.18</td><td data-sort="63.51">63.51</td><td data-sort="58.02">58.02</td><td class="overall" data-sort="57.61">57.61</td></tr>
+              <tr data-group="closed"><td class="sysname">Gemini 3.1 Flash-Lite</td><td data-sort="29.65">29.65</td><td data-sort="26.23">26.23</td><td data-sort="47.42">47.42</td><td data-sort="35.63">35.63</td><td data-sort="34.18">34.18</td><td data-sort="47.33">47.33</td><td data-sort="29.73">29.73</td><td data-sort="40.68">40.68</td><td class="overall" data-sort="38.57">38.57</td></tr>
+              <tr data-group="closed"><td class="sysname">o4-mini</td><td data-sort="39.18">39.18</td><td data-sort="31.40">31.40</td><td data-sort="56.12">56.12</td><td data-sort="45.06">45.06</td><td data-sort="31.58">31.58</td><td data-sort="41.22">41.22</td><td data-sort="24.32">24.32</td><td data-sort="48.31">48.31</td><td class="overall" data-sort="43.92">43.92</td></tr>
+              <tr data-group="closed"><td class="sysname">Qwen3.6-Plus</td><td data-sort="45.35">45.35</td><td data-sort="46.72">46.72</td><td data-sort="60.90">60.90</td><td data-sort="53.70">53.70</td><td data-sort="43.04">43.04</td><td data-sort="60.61">60.61</td><td data-sort="44.59">44.59</td><td data-sort="53.38">53.38</td><td class="overall" data-sort="53.15">53.15</td></tr>
+              <tr class="group"><td colspan="10">Open-source general-purpose</td></tr>
+              <tr data-group="open"><td class="sysname">Qwen3.5-397B-A17B</td><td data-sort="48.26">48.26</td><td data-sort="48.36">48.36</td><td data-sort="58.65">58.65</td><td data-sort="54.04">54.04</td><td data-sort="39.24">39.24</td><td data-sort="54.55">54.55</td><td data-sort="39.19">39.19</td><td data-sort="54.05">54.05</td><td class="overall" data-sort="52.23">52.23</td></tr>
+              <tr data-group="open"><td class="sysname">Kimi K2.5</td><td data-sort="42.94">42.94</td><td data-sort="33.06">33.06</td><td data-sort="61.31">61.31</td><td data-sort="49.69">49.69</td><td data-sort="45.90">45.90</td><td data-sort="51.56">51.56</td><td data-sort="37.84">37.84</td><td data-sort="49.43">49.43</td><td class="overall" data-sort="49.26">49.26</td></tr>
+              <tr class="group"><td colspan="10">Open-source Think-with-image specialists</td></tr>
+              <tr data-group="spec"><td class="sysname">Thyme</td><td data-sort="20.93">20.93</td><td data-sort="21.49">21.49</td><td data-sort="25.64">25.64</td><td data-sort="30.25">30.25</td><td data-sort="17.72">17.72</td><td data-sort="25.95">25.95</td><td data-sort="2.70">2.70</td><td data-sort="20.34">20.34</td><td class="overall" data-sort="22.36">22.36</td></tr>
+              <tr data-group="spec"><td class="sysname">DeepEyesV2</td><td data-sort="30.81">30.81</td><td data-sort="20.17">20.17</td><td data-sort="37.87">37.87</td><td data-sort="26.28">26.28</td><td data-sort="28.38">28.38</td><td data-sort="20.31">20.31</td><td data-sort="0.00">0.00</td><td data-sort="26.71">26.71</td><td class="overall" data-sort="27.13">27.13</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div role="tabpanel" data-panel="toolsearch" hidden>
+        <div class="tablewrap">
+          <table class="data" data-sortable>
+            <thead>
+              <tr>
+                <th data-nosort>Model</th>
+                <th>Focusing</th><th>Anti-Int.</th><th>Counting</th><th>Shape &amp; Color</th>
+                <th>Chart</th><th>OCR</th><th>Template Search</th><th>Math &amp; Logic</th>
+                <th>Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group"><td colspan="10">Closed-source general-purpose</td></tr>
+              <tr data-group="closed"><td class="sysname">GPT-5.4 Thinking</td><td data-sort="47.65">47.65</td><td data-sort="50.82">50.82</td><td class="best" data-sort="64.42">64.42</td><td class="best" data-sort="66.67">66.67</td><td data-sort="50.63">50.63</td><td data-sort="58.46">58.46</td><td class="best" data-sort="83.78">83.78</td><td class="best" data-sort="73.96">73.96</td><td class="overall" data-sort="62.86">62.86</td></tr>
+              <tr data-group="closed"><td class="sysname">GPT-5.4</td><td data-sort="38.95">38.95</td><td data-sort="33.61">33.61</td><td data-sort="46.79">46.79</td><td data-sort="41.98">41.98</td><td data-sort="32.91">32.91</td><td data-sort="28.79">28.79</td><td data-sort="40.54">40.54</td><td data-sort="32.09">32.09</td><td class="overall" data-sort="37.88">37.88</td></tr>
+              <tr data-group="closed"><td class="sysname">Gemini 3.1 Pro</td><td data-sort="45.35">45.35</td><td class="best" data-sort="49.18">49.18</td><td data-sort="64.74">64.74</td><td data-sort="57.93">57.93</td><td data-sort="40.51">40.51</td><td class="best" data-sort="64.80">64.80</td><td data-sort="67.12">67.12</td><td data-sort="52.03">52.03</td><td class="overall" data-sort="55.89">55.89</td></tr>
+              <tr data-group="closed"><td class="sysname">Gemini 3.1 Flash-Lite</td><td data-sort="33.14">33.14</td><td data-sort="29.51">29.51</td><td data-sort="47.76">47.76</td><td data-sort="39.51">39.51</td><td data-sort="32.91">32.91</td><td data-sort="45.80">45.80</td><td data-sort="35.14">35.14</td><td data-sort="35.59">35.59</td><td class="overall" data-sort="38.83">38.83</td></tr>
+              <tr data-group="closed"><td class="sysname">o4-mini</td><td data-sort="35.47">35.47</td><td data-sort="28.33">28.33</td><td data-sort="54.76">54.76</td><td data-sort="42.24">42.24</td><td data-sort="36.84">36.84</td><td data-sort="36.15">36.15</td><td data-sort="28.38">28.38</td><td data-sort="47.64">47.64</td><td class="overall" data-sort="42.40">42.40</td></tr>
+              <tr data-group="closed"><td class="sysname">Qwen3.6-Plus</td><td data-sort="44.77">44.77</td><td data-sort="45.08">45.08</td><td data-sort="61.22">61.22</td><td data-sort="48.15">48.15</td><td data-sort="45.57">45.57</td><td data-sort="58.33">58.33</td><td data-sort="35.14">35.14</td><td data-sort="53.04">53.04</td><td class="overall" data-sort="51.67">51.67</td></tr>
+              <tr class="group"><td colspan="10">Open-source general-purpose</td></tr>
+              <tr data-group="open"><td class="sysname">Qwen3.5-397B-A17B</td><td data-sort="41.28">41.28</td><td data-sort="43.44">43.44</td><td data-sort="62.50">62.50</td><td data-sort="53.09">53.09</td><td data-sort="39.24">39.24</td><td data-sort="58.33">58.33</td><td data-sort="40.54">40.54</td><td data-sort="50.34">50.34</td><td class="overall" data-sort="51.30">51.30</td></tr>
+              <tr data-group="open"><td class="sysname">Kimi K2.5</td><td data-sort="44.38">44.38</td><td data-sort="31.97">31.97</td><td data-sort="55.99">55.99</td><td data-sort="53.09">53.09</td><td data-sort="45.76">45.76</td><td data-sort="50.00">50.00</td><td data-sort="36.49">36.49</td><td data-sort="52.14">52.14</td><td class="overall" data-sort="48.83">48.83</td></tr>
+              <tr class="group"><td colspan="10">Open-source Think-with-image specialists</td></tr>
+              <tr data-group="spec"><td class="sysname">Thyme</td><td data-sort="26.32">26.32</td><td data-sort="27.73">27.73</td><td data-sort="39.42">39.42</td><td data-sort="27.78">27.78</td><td data-sort="24.36">24.36</td><td data-sort="29.01">29.01</td><td data-sort="4.05">4.05</td><td data-sort="23.99">23.99</td><td class="overall" data-sort="28.07">28.07</td></tr>
+              <tr data-group="spec"><td class="sysname">DeepEyesV2</td><td data-sort="26.16">26.16</td><td data-sort="25.41">25.41</td><td data-sort="35.90">35.90</td><td data-sort="29.63">29.63</td><td data-sort="30.38">30.38</td><td data-sort="25.19">25.19</td><td data-sort="1.37">1.37</td><td data-sort="26.35">26.35</td><td class="overall" data-sort="27.62">27.62</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div role="tabpanel" data-panel="code" hidden>
+        <div class="tablewrap">
+          <table class="data" data-sortable>
+            <thead>
+              <tr>
+                <th data-nosort>Model</th>
+                <th>Focusing</th><th>Anti-Int.</th><th>Counting</th><th>Shape &amp; Color</th>
+                <th>Chart</th><th>OCR</th><th>Template Search</th><th>Math &amp; Logic</th>
+                <th>Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group"><td colspan="10">Closed-source general-purpose</td></tr>
+              <tr data-group="closed"><td class="sysname">GPT-5.4 Thinking</td><td data-sort="36.63">36.63</td><td data-sort="45.08">45.08</td><td data-sort="61.54">61.54</td><td data-sort="61.11">61.11</td><td data-sort="55.70">55.70</td><td data-sort="45.04">45.04</td><td data-sort="62.16">62.16</td><td class="best" data-sort="68.60">68.60</td><td class="overall" data-sort="56.43">56.43</td></tr>
+              <tr data-group="closed"><td class="sysname">GPT-5.4</td><td data-sort="38.95">38.95</td><td data-sort="31.97">31.97</td><td data-sort="38.78">38.78</td><td data-sort="46.91">46.91</td><td data-sort="22.78">22.78</td><td data-sort="32.58">32.58</td><td data-sort="21.62">21.62</td><td data-sort="29.73">29.73</td><td class="overall" data-sort="34.69">34.69</td></tr>
+              <tr data-group="closed"><td class="sysname">Gemini 3.1 Pro</td><td data-sort="38.95">38.95</td><td data-sort="40.98">40.98</td><td data-sort="62.38">62.38</td><td class="best" data-sort="61.11">61.11</td><td class="best" data-sort="58.23">58.23</td><td data-sort="63.36">63.36</td><td data-sort="64.86">64.86</td><td data-sort="61.49">61.49</td><td class="overall" data-sort="57.09">57.09</td></tr>
+              <tr data-group="closed"><td class="sysname">Gemini 3.1 Flash-Lite</td><td data-sort="34.30">34.30</td><td data-sort="30.33">30.33</td><td data-sort="55.45">55.45</td><td data-sort="39.51">39.51</td><td data-sort="35.44">35.44</td><td data-sort="49.24">49.24</td><td data-sort="20.27">20.27</td><td data-sort="40.54">40.54</td><td class="overall" data-sort="41.59">41.59</td></tr>
+              <tr data-group="closed"><td class="sysname">o4-mini</td><td data-sort="32.75">32.75</td><td data-sort="27.27">27.27</td><td data-sort="45.24">45.24</td><td data-sort="40.99">40.99</td><td data-sort="33.78">33.78</td><td data-sort="34.35">34.35</td><td data-sort="25.68">25.68</td><td data-sort="42.71">42.71</td><td class="overall" data-sort="38.08">38.08</td></tr>
+              <tr data-group="closed"><td class="sysname">Qwen3.6-Plus</td><td data-sort="41.86">41.86</td><td data-sort="45.08">45.08</td><td data-sort="61.22">61.22</td><td class="best" data-sort="62.35">62.35</td><td data-sort="42.31">42.31</td><td data-sort="58.02">58.02</td><td class="best" data-sort="77.03">77.03</td><td data-sort="61.99">61.99</td><td class="overall" data-sort="57.04">57.04</td></tr>
+              <tr class="group"><td colspan="10">Open-source general-purpose</td></tr>
+              <tr data-group="open"><td class="sysname">Qwen3.5-397B-A17B</td><td data-sort="43.02">43.02</td><td data-sort="42.62">42.62</td><td data-sort="58.33">58.33</td><td data-sort="58.64">58.64</td><td data-sort="44.30">44.30</td><td data-sort="57.58">57.58</td><td data-sort="64.86">64.86</td><td data-sort="53.56">53.56</td><td class="overall" data-sort="53.41">53.41</td></tr>
+              <tr data-group="open"><td class="sysname">Kimi K2.5</td><td data-sort="42.44">42.44</td><td data-sort="31.15">31.15</td><td data-sort="57.69">57.69</td><td data-sort="55.56">55.56</td><td data-sort="41.77">41.77</td><td data-sort="56.06">56.06</td><td data-sort="41.10">41.10</td><td data-sort="54.39">54.39</td><td class="overall" data-sort="50.37">50.37</td></tr>
+              <tr class="group"><td colspan="10">Open-source Think-with-image specialists</td></tr>
+              <tr data-group="spec"><td class="sysname">Thyme</td><td data-sort="27.71">27.71</td><td data-sort="29.75">29.75</td><td data-sort="35.83">35.83</td><td data-sort="32.00">32.00</td><td data-sort="24.00">24.00</td><td data-sort="32.14">32.14</td><td data-sort="2.74">2.74</td><td data-sort="25.09">25.09</td><td class="overall" data-sort="28.52">28.52</td></tr>
+              <tr data-group="spec"><td class="sysname">DeepEyesV2</td><td class="best" data-sort="31.98">31.98</td><td data-sort="26.67">26.67</td><td class="best" data-sort="40.94">40.94</td><td data-sort="30.25">30.25</td><td data-sort="22.86">22.86</td><td data-sort="24.60">24.60</td><td data-sort="2.70">2.70</td><td data-sort="26.06">26.06</td><td class="overall" data-sort="28.97">28.97</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <p class="table-note reveal">
+      Final-answer accuracy (%) assessed by an LLM judge. <b>Bold</b> marks the best value in each
+      column within the selected protocol. Click any column header to sort within each model group.
+    </p>
+
+    <details class="fold reveal">
+      <summary>
+        <span class="fold__title">Accuracy by difficulty and inter-image dependency</span>
+        <span class="fold__hint">Expand the full breakdown across all ten models and four protocols</span>
+      </summary>
+      <div class="fold__body">
+        <div class="tablewrap">
+          <table class="data" data-sortable>
+        <thead>
+          <tr>
+            <th data-nosort>Model</th><th data-nosort>Protocol</th>
+            <th>Easy</th><th>Medium</th><th>Hard</th><th>Strong dep.</th><th>Weak dep.</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group"><td colspan="7">Closed-source general-purpose</td></tr>
+          <tr><td class="sysname">GPT-5.4 Thinking</td><td class="proto-cell">Direct</td><td data-sort="70.92">70.92</td><td data-sort="50.78">50.78</td><td data-sort="39.10">39.10</td><td data-sort="51.80">51.80</td><td data-sort="50.44">50.44</td></tr>
+          <tr><td class="sysname">GPT-5.4 Thinking</td><td class="proto-cell">Tool</td><td data-sort="78.99">78.99</td><td data-sort="62.88">62.88</td><td data-sort="50.50">50.50</td><td data-sort="66.45">66.45</td><td data-sort="58.36">58.36</td></tr>
+          <tr><td class="sysname">GPT-5.4 Thinking</td><td class="proto-cell">Tool Search</td><td data-sort="80.62">80.62</td><td data-sort="63.55">63.55</td><td data-sort="50.37">50.37</td><td data-sort="65.93">65.93</td><td data-sort="60.03">60.03</td></tr>
+          <tr><td class="sysname">GPT-5.4 Thinking</td><td class="proto-cell">Code</td><td data-sort="69.70">69.70</td><td data-sort="57.85">57.85</td><td data-sort="45.82">45.82</td><td data-sort="58.03">58.03</td><td data-sort="54.89">54.89</td></tr>
+          <tr><td class="sysname">GPT-5.4</td><td class="proto-cell">Direct</td><td data-sort="55.47">55.47</td><td data-sort="38.67">38.67</td><td data-sort="26.54">26.54</td><td data-sort="33.79">33.79</td><td data-sort="42.42">42.42</td></tr>
+          <tr><td class="sysname">GPT-5.4</td><td class="proto-cell">Tool</td><td data-sort="52.83">52.83</td><td data-sort="38.67">38.67</td><td data-sort="29.38">29.38</td><td data-sort="35.44">35.44</td><td data-sort="41.55">41.55</td></tr>
+          <tr><td class="sysname">GPT-5.4</td><td class="proto-cell">Tool Search</td><td data-sort="52.83">52.83</td><td data-sort="38.37">38.37</td><td data-sort="27.73">27.73</td><td data-sort="34.99">34.99</td><td data-sort="40.67">40.67</td></tr>
+          <tr><td class="sysname">GPT-5.4</td><td class="proto-cell">Code</td><td data-sort="47.92">47.92</td><td data-sort="36.71">36.71</td><td data-sort="23.22">23.22</td><td data-sort="31.83">31.83</td><td data-sort="37.46">37.46</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Pro</td><td class="proto-cell">Direct</td><td data-sort="70.19">70.19</td><td data-sort="54.39">54.39</td><td data-sort="38.63">38.63</td><td data-sort="47.73">47.73</td><td data-sort="57.23">57.23</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Pro</td><td class="proto-cell">Tool</td><td data-sort="77.19">77.19</td><td data-sort="60.27">60.27</td><td data-sort="41.19">41.19</td><td data-sort="54.56">54.56</td><td data-sort="60.56">60.56</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Pro</td><td class="proto-cell">Tool Search</td><td data-sort="74.52">74.52</td><td data-sort="58.60">58.60</td><td data-sort="40.24">40.24</td><td data-sort="52.70">52.70</td><td data-sort="58.94">58.94</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Pro</td><td class="proto-cell">Code</td><td data-sort="72.83">72.83</td><td data-sort="60.36">60.36</td><td data-sort="42.04">42.04</td><td data-sort="56.34">56.34</td><td data-sort="57.81">57.81</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Flash-Lite</td><td class="proto-cell">Direct</td><td data-sort="54.17">54.17</td><td data-sort="39.27">39.27</td><td data-sort="27.51">27.51</td><td data-sort="31.91">31.91</td><td data-sort="44.88">44.88</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Flash-Lite</td><td class="proto-cell">Tool</td><td data-sort="46.04">46.04</td><td data-sort="43.23">43.23</td><td data-sort="26.60">26.60</td><td data-sort="35.66">35.66</td><td data-sort="41.37">41.37</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Flash-Lite</td><td class="proto-cell">Tool Search</td><td data-sort="47.55">47.55</td><td data-sort="42.81">42.81</td><td data-sort="27.08">27.08</td><td data-sort="34.89">34.89</td><td data-sort="42.63">42.63</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Flash-Lite</td><td class="proto-cell">Code</td><td data-sort="51.32">51.32</td><td data-sort="44.56">44.56</td><td data-sort="30.81">30.81</td><td data-sort="35.44">35.44</td><td data-sort="47.52">47.52</td></tr>
+          <tr><td class="sysname">o4-mini</td><td class="proto-cell">Direct</td><td data-sort="56.81">56.81</td><td data-sort="41.63">41.63</td><td data-sort="27.70">27.70</td><td data-sort="35.04">35.04</td><td data-sort="45.37">45.37</td></tr>
+          <tr><td class="sysname">o4-mini</td><td class="proto-cell">Tool</td><td data-sort="61.78">61.78</td><td data-sort="46.53">46.53</td><td data-sort="28.78">28.78</td><td data-sort="41.00">41.00</td><td data-sort="46.84">46.84</td></tr>
+          <tr><td class="sysname">o4-mini</td><td class="proto-cell">Tool Search</td><td data-sort="58.30">58.30</td><td data-sort="44.91">44.91</td><td data-sort="28.61">28.61</td><td data-sort="39.79">39.79</td><td data-sort="45.02">45.02</td></tr>
+          <tr><td class="sysname">o4-mini</td><td class="proto-cell">Code</td><td data-sort="50.39">50.39</td><td data-sort="42.66">42.66</td><td data-sort="23.32">23.32</td><td data-sort="36.83">36.83</td><td data-sort="39.31">39.31</td></tr>
+          <tr><td class="sysname">Qwen3.6-Plus</td><td class="proto-cell">Direct</td><td data-sort="68.30">68.30</td><td data-sort="54.38">54.38</td><td data-sort="38.00">38.00</td><td data-sort="47.96">47.96</td><td data-sort="55.91">55.91</td></tr>
+          <tr><td class="sysname">Qwen3.6-Plus</td><td class="proto-cell">Tool</td><td data-sort="68.68">68.68</td><td data-sort="57.10">57.10</td><td data-sort="37.20">37.20</td><td data-sort="48.72">48.72</td><td data-sort="57.43">57.43</td></tr>
+          <tr><td class="sysname">Qwen3.6-Plus</td><td class="proto-cell">Tool Search</td><td data-sort="66.04">66.04</td><td data-sort="56.34">56.34</td><td data-sort="35.31">35.31</td><td data-sort="46.91">46.91</td><td data-sort="56.27">56.27</td></tr>
+          <tr><td class="sysname">Qwen3.6-Plus</td><td class="proto-cell">Code</td><td data-sort="72.08">72.08</td><td data-sort="61.36">61.36</td><td data-sort="40.67">40.67</td><td data-sort="58.66">58.66</td><td data-sort="55.47">55.47</td></tr>
+          <tr class="group"><td colspan="7">Open-source general-purpose</td></tr>
+          <tr><td class="sysname">Qwen3.5-397B-A17B</td><td class="proto-cell">Direct</td><td data-sort="68.75">68.75</td><td data-sort="53.37">53.37</td><td data-sort="37.38">37.38</td><td data-sort="48.41">48.41</td><td data-sort="54.24">54.24</td></tr>
+          <tr><td class="sysname">Qwen3.5-397B-A17B</td><td class="proto-cell">Tool</td><td data-sort="68.68">68.68</td><td data-sort="56.88">56.88</td><td data-sort="34.60">34.60</td><td data-sort="49.40">49.40</td><td data-sort="54.96">54.96</td></tr>
+          <tr><td class="sysname">Qwen3.5-397B-A17B</td><td class="proto-cell">Tool Search</td><td data-sort="62.64">62.64</td><td data-sort="56.34">56.34</td><td data-sort="36.26">36.26</td><td data-sort="45.70">45.70</td><td data-sort="56.71">56.71</td></tr>
+          <tr><td class="sysname">Qwen3.5-397B-A17B</td><td class="proto-cell">Code</td><td data-sort="69.81">69.81</td><td data-sort="57.55">57.55</td><td data-sort="36.58">36.58</td><td data-sort="51.36">51.36</td><td data-sort="55.39">55.39</td></tr>
+          <tr><td class="sysname">Kimi K2.5</td><td class="proto-cell">Direct</td><td data-sort="65.74">65.74</td><td data-sort="46.79">46.79</td><td data-sort="38.44">38.44</td><td data-sort="45.67">45.67</td><td data-sort="49.78">49.78</td></tr>
+          <tr><td class="sysname">Kimi K2.5</td><td class="proto-cell">Tool</td><td data-sort="62.84">62.84</td><td data-sort="52.61">52.61</td><td data-sort="34.86">34.86</td><td data-sort="44.86">44.86</td><td data-sort="53.39">53.39</td></tr>
+          <tr><td class="sysname">Kimi K2.5</td><td class="proto-cell">Tool Search</td><td data-sort="68.36">68.36</td><td data-sort="51.04">51.04</td><td data-sort="32.66">32.66</td><td data-sort="48.86">48.86</td><td data-sort="48.80">48.80</td></tr>
+          <tr><td class="sysname">Kimi K2.5</td><td class="proto-cell">Code</td><td data-sort="65.28">65.28</td><td data-sort="54.68">54.68</td><td data-sort="34.20">34.20</td><td data-sort="48.49">48.49</td><td data-sort="52.19">52.19</td></tr>
+          <tr class="group"><td colspan="7">Open-source Think-with-image specialists</td></tr>
+          <tr><td class="sysname">Thyme</td><td class="proto-cell">Direct</td><td data-sort="35.47">35.47</td><td data-sort="29.76">29.76</td><td data-sort="18.25">18.25</td><td data-sort="23.23">23.23</td><td data-sort="31.20">31.20</td></tr>
+          <tr><td class="sysname">Thyme</td><td class="proto-cell">Tool</td><td data-sort="25.66">25.66</td><td data-sort="24.13">24.13</td><td data-sort="17.54">17.54</td><td data-sort="20.30">20.30</td><td data-sort="24.34">24.34</td></tr>
+          <tr><td class="sysname">Thyme</td><td class="proto-cell">Tool Search</td><td data-sort="35.61">35.61</td><td data-sort="30.05">30.05</td><td data-sort="20.24">20.24</td><td data-sort="22.05">22.05</td><td data-sort="33.92">33.92</td></tr>
+          <tr><td class="sysname">Thyme</td><td class="proto-cell">Code</td><td data-sort="38.67">38.67</td><td data-sort="29.97">29.97</td><td data-sort="19.65">19.65</td><td data-sort="23.69">23.69</td><td data-sort="33.13">33.13</td></tr>
+          <tr><td class="sysname">DeepEyesV2</td><td class="proto-cell">Direct</td><td data-sort="43.02">43.02</td><td data-sort="28.70">28.70</td><td data-sort="12.56">12.56</td><td data-sort="21.72">21.72</td><td data-sort="31.05">31.05</td></tr>
+          <tr><td class="sysname">DeepEyesV2</td><td class="proto-cell">Tool</td><td data-sort="39.31">39.31</td><td data-sort="27.33">27.33</td><td data-sort="19.02">19.02</td><td data-sort="23.77">23.77</td><td data-sort="30.39">30.39</td></tr>
+          <tr><td class="sysname">DeepEyesV2</td><td class="proto-cell">Tool Search</td><td data-sort="41.89">41.89</td><td data-sort="27.38">27.38</td><td data-sort="19.00">19.00</td><td data-sort="24.77">24.77</td><td data-sort="30.36">30.36</td></tr>
+          <tr><td class="sysname">DeepEyesV2</td><td class="proto-cell">Code</td><td data-sort="41.38">41.38</td><td data-sort="28.93">28.93</td><td data-sort="20.67">20.67</td><td data-sort="24.23">24.23</td><td data-sort="33.81">33.81</td></tr>
+        </tbody>
+      </table>
+    </div>
+        <p class="table-note">
+          Accuracy decreases monotonically from Easy to Hard for every model, and the Hard subset is
+          the common bottleneck. For most model–protocol pairs, weak-dependency tasks score higher than
+          strong-dependency ones. GPT-5.4 Thinking is the notable exception: under Tool it does better
+          on strong-dependency tasks (66.45% vs. 58.36%), suggesting that a capable agent can exploit
+          explicit cross-image operations.
+        </p>
+      </div>
+    </details>
+
+    <h3 class="subhead reveal">Key findings</h3>
+    <div class="grid grid--2 reveal">
+      <div class="card">
+        <h3>Perception ≠ orchestration</h3>
+        <p>
+          Gemini 3.1 Pro leads under Direct (52.56% vs. 51.08%) but is overtaken under Tool
+          (57.61% vs. 62.24%), and the gap widens under Tool Search. Tool use lifts GPT-5.4
+          Thinking by about eleven points over Direct but Gemini 3.1 Pro by only about five.
+          Strong multimodal perception does not automatically become strong tool orchestration.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Tool access is not uniformly good</h3>
+        <p>
+          Gains depend on the model's underlying capability. For weaker systems — Gemini 3.1
+          Flash-Lite, o4-mini, GPT-5.4 — tool use delivers marginal or negative gains. The most
+          telling case is Thyme, whose Tool accuracy (22.36%) falls below its Direct accuracy
+          (27.28%): a model without reliable tool-calling ability is dragged down by a rich library
+          rather than helped by it.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Tools help where precision matters</h3>
+        <p>
+          Gains are largest on tasks needing exact localisation, registration and pixel-wise
+          comparison. GPT-5.4 Thinking's Template Search accuracy climbs from 35.62% under Direct
+          to 71.62% under Tool and 83.78% under Tool Search. On Chart and OCR — more dependent on
+          holistic semantic understanding — the marginal benefit is comparatively limited.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Code is competitive</h3>
+        <p>
+          The Code protocol performs comparably to explicit tool calling and yields the best
+          overall result for Qwen3.6-Plus, Qwen3.5-397B-A17B, and Kimi K2.5, which reach 57.04%,
+          53.41%, and 50.37% when writing programs.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ======================================================== metrics ===== -->
+<section class="section" id="metrics">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="kicker">Trajectory Metrics</div>
+      <h2>Scoring the process without demanding one path</h2>
+      <p class="section__lead">
+        Equivalent tools exist (<code>crop</code> vs. <code>zoom_in</code>), independent operations
+        can be reordered, and different decompositions can all be correct. A rigid match against a
+        single reference would penalise valid solutions — so evaluation is decoupled into three
+        judged dimensions.
+      </p>
+    </div>
+
+    <div class="grid grid--3 reveal">
+      <details class="card card--brand card--fold">
+        <summary><h3>Intent Score <span class="tag tag--brand" style="margin-left:6px">IS · 0–3</span></h3></summary>
+        <div class="card__body">
+          <p style="margin-bottom:10px">
+            A trajectory-level judgement of whether the overall strategy is reasonable. The judge
+            receives the question, gold answer, expert reference trace, flexibility annotations, and
+            a simplified tool catalogue.
+          </p>
+          <p class="small muted">IS(x) = J<sub>int</sub>(τ | q, a*, τ*, 𝒰) ∈ {0,1,2,3}</p>
+        </div>
+      </details>
+      <details class="card card--brand card--fold">
+        <summary><h3>Step Correctness <span class="tag tag--brand" style="margin-left:6px">SCS · 0–1</span></h3></summary>
+        <div class="card__body">
+          <p style="margin-bottom:10px">
+            For each tool call or code block, the judge sees the operation, its arguments, the input
+            and output images, and the full trajectory, then returns a binary verdict on whether the
+            step fulfils its intended purpose. The mean over steps is the SCS.
+          </p>
+          <p class="small muted">SCS(x) = (1/T) Σ<sub>t</sub> J<sub>corr</sub>(c<sub>t</sub> | …) ∈ [0,1]</p>
+        </div>
+      </details>
+      <details class="card card--brand card--fold">
+        <summary><h3>Step Efficiency <span class="tag tag--brand" style="margin-left:6px">SES · count</span></h3></summary>
+        <div class="card__body">
+          <p style="margin-bottom:10px">
+            Simply the number of tool-call steps used to reach an answer. Lower is more economical.
+            It is not reported for Code, since a free-form program does not decompose into a
+            comparable sequence of predefined calls.
+          </p>
+          <p class="small muted">SES(x) = T</p>
+          <p class="small muted">CS(x) = ½ ( IS(x)/3 + SCS(x) ) ∈ [0,1]</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="figure-row reveal">
+      <figure class="figure figure--tight">
+        <img data-zoom src="assets/img/traj_correlation.png" alt="Scatter plots of model accuracy against intent score, step correctness score and composite score under the Tool, Tool Search and Code protocols.">
+        <figcaption>
+          <b>Figure 2. Trajectory quality predicts task success.</b> Accuracy against IS, SCS and the
+          composite score (OLS fits, 95% CIs); composite <i>r</i> = 0.877–0.937, <i>p</i> &lt; 0.001.
+        </figcaption>
+      </figure>
+
+      <figure class="figure figure--tight">
+        <img data-zoom src="assets/img/within_bin.png" alt="Within-bin comparison of protocol accuracy against Direct accuracy, bucketed by intent score and step correctness score.">
+        <figcaption>
+          <b>Figure 3. When tools help — and when they hurt.</b> Protocol accuracy vs. Direct, bucketed
+          by trajectory quality; tools lose 3.4 points at IS = 0 and gain up to 10.2 points at IS = 3.
+        </figcaption>
+      </figure>
+    </div>
+
+    <details class="fold reveal">
+      <summary>
+        <span class="fold__title">Trajectory scores across models and protocols</span>
+        <span class="fold__hint">Expand the per-model Intent Score, Step Correctness and Step Efficiency</span>
+      </summary>
+      <div class="fold__body">
+        <div class="tablewrap">
+          <table class="data" data-sortable>
+        <thead>
+          <tr><th data-nosort>Model</th><th data-nosort>Protocol</th><th>IS (0–3)</th><th>SCS (0–1)</th><th>SES (calls)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><td colspan="5">Closed-source general-purpose</td></tr>
+          <tr><td class="sysname">GPT-5.4 Thinking</td><td class="proto-cell">Tool</td><td class="best" data-sort="2.42">2.42 ± 0.82</td><td class="best" data-sort="0.91">0.91 ± 0.16</td><td data-sort="6.21">6.21 ± 4.20</td></tr>
+          <tr><td class="sysname">GPT-5.4 Thinking</td><td class="proto-cell">Tool Search</td><td data-sort="2.47">2.47 ± 0.83</td><td data-sort="0.91">0.91 ± 0.18</td><td data-sort="6.60">6.60 ± 6.25</td></tr>
+          <tr><td class="sysname">GPT-5.4 Thinking</td><td class="proto-cell">Code</td><td data-sort="2.62">2.62 ± 0.72</td><td data-sort="0.80">0.80 ± 0.38</td><td>—</td></tr>
+          <tr><td class="sysname">GPT-5.4</td><td class="proto-cell">Tool</td><td data-sort="1.25">1.25 ± 1.16</td><td data-sort="0.80">0.80 ± 0.32</td><td data-sort="1.67">1.67 ± 2.06</td></tr>
+          <tr><td class="sysname">GPT-5.4</td><td class="proto-cell">Tool Search</td><td data-sort="1.33">1.33 ± 1.24</td><td data-sort="0.86">0.86 ± 0.27</td><td data-sort="1.30">1.30 ± 1.75</td></tr>
+          <tr><td class="sysname">GPT-5.4</td><td class="proto-cell">Code</td><td data-sort="1.70">1.70 ± 1.14</td><td data-sort="0.55">0.55 ± 0.50</td><td>—</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Pro</td><td class="proto-cell">Tool</td><td data-sort="1.64">1.64 ± 0.99</td><td data-sort="0.74">0.74 ± 0.26</td><td data-sort="7.13">7.13 ± 4.95</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Pro</td><td class="proto-cell">Tool Search</td><td data-sort="1.74">1.74 ± 0.98</td><td data-sort="0.69">0.69 ± 0.28</td><td data-sort="11.93">11.93 ± 11.12</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Pro</td><td class="proto-cell">Code</td><td data-sort="1.73">1.73 ± 1.29</td><td data-sort="0.67">0.67 ± 0.43</td><td>—</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Flash-Lite</td><td class="proto-cell">Tool</td><td data-sort="1.36">1.36 ± 0.84</td><td data-sort="0.42">0.42 ± 0.33</td><td data-sort="9.58">9.58 ± 3.58</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Flash-Lite</td><td class="proto-cell">Tool Search</td><td data-sort="1.51">1.51 ± 0.81</td><td data-sort="0.42">0.42 ± 0.34</td><td data-sort="17.21">17.21 ± 9.65</td></tr>
+          <tr><td class="sysname">Gemini 3.1 Flash-Lite</td><td class="proto-cell">Code</td><td data-sort="0.88">0.88 ± 1.11</td><td data-sort="0.54">0.54 ± 0.50</td><td>—</td></tr>
+          <tr><td class="sysname">o4-mini</td><td class="proto-cell">Tool</td><td data-sort="0.84">0.84 ± 0.98</td><td data-sort="0.59">0.59 ± 0.38</td><td data-sort="1.58">1.58 ± 2.18</td></tr>
+          <tr><td class="sysname">o4-mini</td><td class="proto-cell">Tool Search</td><td data-sort="1.04">1.04 ± 1.07</td><td data-sort="0.62">0.62 ± 0.37</td><td data-sort="2.02">2.02 ± 2.46</td></tr>
+          <tr><td class="sysname">o4-mini</td><td class="proto-cell">Code</td><td data-sort="1.66">1.66 ± 1.07</td><td data-sort="0.64">0.64 ± 0.44</td><td>—</td></tr>
+          <tr><td class="sysname">Qwen3.6-Plus</td><td class="proto-cell">Tool</td><td data-sort="1.71">1.71 ± 1.06</td><td data-sort="0.75">0.75 ± 0.32</td><td data-sort="4.97">4.97 ± 4.63</td></tr>
+          <tr><td class="sysname">Qwen3.6-Plus</td><td class="proto-cell">Tool Search</td><td data-sort="1.67">1.67 ± 1.12</td><td data-sort="0.77">0.77 ± 0.31</td><td data-sort="4.08">4.08 ± 5.15</td></tr>
+          <tr><td class="sysname">Qwen3.6-Plus</td><td class="proto-cell">Code</td><td data-sort="2.42">2.42 ± 0.88</td><td data-sort="0.79">0.79 ± 0.34</td><td>—</td></tr>
+          <tr class="group"><td colspan="5">Open-source general-purpose</td></tr>
+          <tr><td class="sysname">Qwen3.5-397B-A17B</td><td class="proto-cell">Tool</td><td data-sort="1.86">1.86 ± 0.97</td><td data-sort="0.75">0.75 ± 0.31</td><td data-sort="6.47">6.47 ± 4.54</td></tr>
+          <tr><td class="sysname">Qwen3.5-397B-A17B</td><td class="proto-cell">Tool Search</td><td data-sort="1.93">1.93 ± 0.96</td><td data-sort="0.77">0.77 ± 0.31</td><td data-sort="6.57">6.57 ± 6.77</td></tr>
+          <tr><td class="sysname">Qwen3.5-397B-A17B</td><td class="proto-cell">Code</td><td data-sort="2.25">2.25 ± 1.00</td><td data-sort="0.66">0.66 ± 0.38</td><td>—</td></tr>
+          <tr><td class="sysname">Kimi K2.5</td><td class="proto-cell">Tool</td><td data-sort="1.83">1.83 ± 1.05</td><td data-sort="0.73">0.73 ± 0.30</td><td data-sort="5.79">5.79 ± 4.89</td></tr>
+          <tr><td class="sysname">Kimi K2.5</td><td class="proto-cell">Tool Search</td><td data-sort="1.92">1.92 ± 1.05</td><td data-sort="0.77">0.77 ± 0.30</td><td data-sort="5.93">5.93 ± 6.42</td></tr>
+          <tr><td class="sysname">Kimi K2.5</td><td class="proto-cell">Code</td><td data-sort="2.13">2.13 ± 1.05</td><td data-sort="0.69">0.69 ± 0.41</td><td>—</td></tr>
+          <tr class="group"><td colspan="5">Open-source Think-with-image specialists</td></tr>
+          <tr><td class="sysname">Thyme</td><td class="proto-cell">Tool</td><td data-sort="0.11">0.11 ± 0.38</td><td data-sort="0.19">0.19 ± 0.37</td><td data-sort="0.91">0.91 ± 2.88</td></tr>
+          <tr><td class="sysname">Thyme</td><td class="proto-cell">Tool Search</td><td data-sort="0.27">0.27 ± 0.69</td><td data-sort="0.40">0.40 ± 0.43</td><td data-sort="2.46">2.46 ± 7.31</td></tr>
+          <tr><td class="sysname">Thyme</td><td class="proto-cell">Code</td><td data-sort="0.60">0.60 ± 0.93</td><td data-sort="0.19">0.19 ± 0.39</td><td>—</td></tr>
+          <tr><td class="sysname">DeepEyesV2</td><td class="proto-cell">Tool</td><td data-sort="0.32">0.32 ± 0.60</td><td data-sort="0.32">0.32 ± 0.42</td><td data-sort="0.86">0.86 ± 1.85</td></tr>
+          <tr><td class="sysname">DeepEyesV2</td><td class="proto-cell">Tool Search</td><td data-sort="0.61">0.61 ± 0.84</td><td data-sort="0.59">0.59 ± 0.43</td><td data-sort="1.08">1.08 ± 2.11</td></tr>
+          <tr><td class="sysname">DeepEyesV2</td><td class="proto-cell">Code</td><td data-sort="0.61">0.61 ± 0.82</td><td data-sort="0.12">0.12 ± 0.32</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+        <p class="table-note">
+          Mean ± std over all instances. Higher IS and SCS are better; SES counts calls, so lower is
+          more efficient. IS and SCS are comparable within a protocol family but not across tool-based
+          and Code protocols, since Code trajectories are free-form programs. Note that intent and step
+          correctness need not move together: GPT-5.4 pairs a low IS (≈1.3) with high per-step
+          correctness (0.80–0.86) — it plans sparingly but executes accurately. And more calls do not
+          help: Gemini 3.1 Flash-Lite issues by far the most (17.21 under Tool Search) without
+          corresponding accuracy gains, while GPT-5.4 Thinking reaches the best accuracy with roughly
+          six well-targeted calls.
+        </p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ======================================================== examples ==== -->
+<section class="section section--soft" id="examples">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="kicker">Data Examples</div>
+      <h2>What a TWMI-Bench instance looks like</h2>
+      <p class="section__lead">
+        Every instance ships with its images, question, reference answer, an expert reference
+        trajectory with per-step intent, and a note recording which operations are interchangeable
+        and which orders are fixed. Sixteen representative instances follow — step through them with
+        the arrows.
+      </p>
+    </div>
+
+    <div class="gallery reveal" data-gallery>
+      <div class="gallery__bar">
+        <div class="gallery__info">
+          <span class="gallery__cat" id="gallery-cat">Focusing</span>
+          <span class="gallery__count" id="gallery-count">1 / 16</span>
+        </div>
+        <div class="gallery__nav">
+          <button type="button" class="gallery__btn" id="gallery-prev" aria-label="Previous example">‹</button>
+          <button type="button" class="gallery__btn" id="gallery-next" aria-label="Next example">›</button>
+        </div>
+      </div>
+
+      <div class="gallery__viewport">
+        <div class="gallery__track" id="gallery-track"></div>
+      </div>
+
+      <div class="gallery__dots" id="gallery-dots" role="tablist" aria-label="Example"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== bibtex ==== -->
+<section class="section" id="bibtex">
+  <div class="container">
+    <div class="section__head reveal">
+      <div class="kicker">Citation</div>
+      <h2>BibTeX</h2>
+    </div>
+    <pre class="bibtex reveal">@misc{liu2026twmibench,
+  title        = {TWMI-Bench: Benchmarking Active Visual Agents across Multiple Images},
+  author       = {Xiaoyu Liu and Yongdong Luo and Yuhao Chen and YiFan Zhang and
+                  Minghua Wu and Xiawu Zheng and Yibo Hu and Meiguang Jin and Chaoyou Fu},
+  year         = {2026},
+  eprint       = {XXXX.XXXXX},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CV},
+  url          = {#}
+}</pre>
+    <p class="table-note reveal">
+      The arXiv identifier and URL are placeholders until the paper is released.
+    </p>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <p><b>TWMI-Bench</b> — Benchmarking Active Visual Agents across Multiple Images</p>
+    <p class="small">
+      The paper link is a placeholder and will be filled in on the arXiv release.
+      Page layout inspired by the project-page conventions of the Think-with-image community.
+    </p>
+  </div>
+</footer>
+
+<script src="assets/js/site.js"></script>
+<script src="assets/js/data.js"></script>
+</body>
+</html>
